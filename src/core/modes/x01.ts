@@ -1,6 +1,6 @@
 import type { Mode, Visit } from '../types';
 import { NUMBERS, fits, value, type Rule } from '../darts';
-import { checkoutRoute, isAttempt, minCheckoutDarts } from '../checkout';
+import { checkoutRoute, isAttempt, maxAttempts, minCheckoutDarts } from '../checkout';
 import { bump, winLeg } from '../engine';
 import { countVisit, legOptions, legSummary, num, percent, plain, ratio, scoreCheck, visitRows } from './shared';
 
@@ -57,13 +57,14 @@ export const x01: Mode<P, V> = {
     ctx.v.att = visit.dbl;
     if (visit.bust) {
       ctx.v.bust = true;
+      if (visit.dbl === undefined && !maxAttempts(ctx.v.left, 0, true, out)) ctx.v.att = 0;
       return;
     }
     if (t > 0) p.in = true;
     p.left -= t;
     const res = judge(p.left, minCheckoutDarts(ctx.v.left, out) > 0, out);
     if (res !== 'on') ctx.v[res] = true;
-    if (ctx.v.won) ctx.v.att ??= 1;
+    if (visit.dbl === undefined && !ctx.v.won && (!ctx.v.in || !maxAttempts(ctx.v.left, t, ctx.v.bust, out))) ctx.v.att = 0;
   },
   end(ctx, e) {
     const p = ctx.data[e.p];
@@ -86,7 +87,7 @@ export const x01: Mode<P, V> = {
     if (ctx.v.att !== undefined) {
       bump(s, 'coAtt', ctx.v.att);
       if (ctx.v.won) bump(s, 'coHit', 1);
-    }
+    } else bump(s, 'coUnknown', 1);
     if (ctx.v.won) {
       bump(s, 'max_co', e.points);
       bump(s, `min_leg${ctx.cfg.start}`, p.darts);
@@ -108,6 +109,7 @@ export const x01: Mode<P, V> = {
     const res = judge(p.left - total, minCheckoutDarts(p.left, out) > 0, out);
     return { ok: true, kind: res === 'won' ? 'checkout' : res === 'bust' ? 'bust' : 'score' };
   },
+  variant: (cfg) => String(cfg.start),
   summary(cfg) {
     const cap = (r: unknown, k: string) => `${String(r)[0].toUpperCase()}${String(r).slice(1)} ${k}`;
     return [String(cfg.start), cfg.in !== 'single' && cap(cfg.in, 'In'), cap(cfg.out, 'Out'), ...legSummary(cfg)]

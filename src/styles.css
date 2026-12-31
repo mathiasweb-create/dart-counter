@@ -27,6 +27,8 @@
   --on-accent-muted: #554c33;
   --danger: #ff8a7e;
   --danger-bg: #a3352b;
+  --better: #93bd9a;
+  --worse: #d68b82;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
   --r-s: 8px; --r-m: 12px; --r-l: 16px;
@@ -389,6 +391,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { padding: 10px var(--s3); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
 thead th { font-weight: 650; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+.dev-panel thead th { max-width: none; }
 tbody th { font-weight: 500; color: var(--muted); }
 tbody td { font-weight: 600; }
 tr + tr > *, thead + tbody > tr:first-child > * { border-top: 1px solid var(--line); }
@@ -398,6 +401,37 @@ tr.lead td, tr.lead th { font-size: 1.25rem; font-weight: 700; color: var(--text
 .key-stats dd { margin: 0; font-size: clamp(1.75rem, 8vw, 3rem); font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .key-stats dt { font-size: var(--t-s); color: var(--muted); }
 .key-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.dev > .row { margin-bottom: var(--s1); }
+.dev-controls { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.dev-controls .seg { flex: 1 1 100%; padding: 2px; }
+.dev-controls select { flex: 1 1 120px; width: auto; min-width: 0; font-weight: 600; }
+.dev-controls .metric { flex: 2 1 200px; }
+.dev-card { padding: var(--s4) var(--s4) var(--s3); display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
+.readout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--s3); }
+.readout-value { font-size: 2rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.readout-delta { display: grid; justify-items: end; align-content: center; text-align: right; min-height: 42px; }
+.readout-delta .delta { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
+.readout-game { grid-column: 1 / -1; }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; font-size: var(--t-s); white-space: nowrap; color: var(--muted); }
+.delta.better { color: var(--better); }
+.delta.worse { color: var(--worse); }
+.chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; border-radius: var(--r-s); -webkit-user-select: none; user-select: none; }
+.chart text { fill: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.chart path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .grid { stroke: var(--line); }
+.chart .cross { stroke: var(--muted); opacity: 0.5; }
+.chart .line { stroke: var(--accent); }
+.chart .line.dense { stroke-width: 1; opacity: 0.8; }
+.chart .mean { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; animation: turn 200ms ease-out; }
+.chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.mean-key { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); }
+.mean-key::before { content: ''; width: 20px; border-top: 2px dashed var(--muted); }
+.mean-key strong { color: var(--text); }
+.switch:disabled { opacity: 0.4; }
+dialog.full { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; background: var(--bg); padding-top: env(safe-area-inset-top); }
+dialog.full .sheet-head, dialog.full .sheet-body { width: 100%; max-width: 1080px; margin: 0 auto; }
+dialog.full .sheet-body { flex: 1; padding-left: calc(env(safe-area-inset-left) + var(--s4)); padding-right: calc(env(safe-area-inset-right) + var(--s4)); }
+@media (min-width: 640px) { .dev-controls .seg { flex: 1 1 270px; } }
 .log-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: var(--s3); min-height: 48px; padding: var(--s1) var(--s4); width: 100%; font-variant-numeric: tabular-nums; }
 .log-row .pts { text-align: right; font-weight: 650; }
 .log-row .after { text-align: right; color: var(--muted); }

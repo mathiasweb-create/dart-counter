@@ -58,6 +58,7 @@ export function winLeg(ctx: Ctx, p: number) {
   const name = ctx.game.players[p].name;
   ctx.legs[p]++;
   bump(ctx.stats[p], 'legsWon', 1);
+  bump(ctx.stats[p], 'legDarts', ctx.log.reduce((a, e) => a + (e.p === p && e.leg === ctx.leg && e.set === ctx.set ? e.n : 0), 0));
   for (const s of ctx.stats) bump(s, 'legs', 1);
   if (ctx.legs[p] >= legsToWin) {
     ctx.sets[p]++;
@@ -141,6 +142,8 @@ export function replay(game: Game, upto = Infinity): Ctx {
   if (upto === Infinity && !ctx.winners) {
     for (const d of game.current) if (!ctx.done) pushDart(ctx, mode, d);
   }
+  // Fehlen Angaben zu Doppelversuchen, wäre jede Quote geschönt: lieber keine als eine falsche.
+  for (const s of ctx.stats) if (s.coUnknown) { delete s.coAtt; delete s.coHit; }
   return ctx;
 }
 

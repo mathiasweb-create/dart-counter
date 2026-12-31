@@ -69,6 +69,7 @@ export const clock: Mode<P, V> = {
     if (hit === 'any' && jump) return { kind: 'choices', choices: [mk(1, '+1'), mk(2, '+2'), mk(3, '+3')] };
     return { kind: 'choices', choices: [mk(hit === 'double' ? 2 : hit === 'triple' ? 3 : 1, 'Treffer')] };
   },
+  variant: (cfg) => clock.summary({ ...cfg, legs: 1, sets: 1 }),
   summary: (cfg) => [
     cfg.hit === 'double' ? 'Nur Doppel' : cfg.hit === 'triple' ? 'Nur Triple' : cfg.jump ? 'Mit Springen' : 'Alle Felder',
     cfg.finish === 'none' ? 'bis 20' : cfg.finish === 'bull' ? 'bis Bullseye' : 'bis Bull', ...legSummary(cfg),

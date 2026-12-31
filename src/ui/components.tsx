@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, Minus, Plus, X } from 'lucide-preact';
 import type { StatRow } from '../core/types';
 import { go } from '../router';
@@ -40,21 +40,24 @@ export function Stepper({ label, value, min, max, onChange, format = String }: {
   );
 }
 
-export function Switch({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  return <button type="button" class="switch" role="switch" aria-label={label} aria-checked={value} onClick={() => onChange(!value)} />;
+export function Switch({ label, value, onChange, disabled }: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return <button type="button" class="switch" role="switch" aria-label={label} aria-checked={value} disabled={disabled} onClick={() => onChange(!value)} />;
 }
 
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
+export function Sheet({ title, onClose, children, full }: { title: string; onClose: () => void; children: ComponentChildren; full?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     ref.current?.showModal();
   }, []);
   return (
     <dialog
       ref={ref}
+      class={full ? 'full' : undefined}
       aria-label={title}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
-      onClick={(e) => e.target === ref.current && onClose()}
+      // Ohne vorherige Eingabe im Dialog schließt der Browser direkt, ohne „cancel“ zu melden
+      onClose={onClose}
+      onClick={(e) => !full && e.target === ref.current && onClose()}
     >
       <div class="sheet-head">
         <h2>{title}</h2>

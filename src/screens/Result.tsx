@@ -19,7 +19,8 @@ export function Result({ game }: { game: Game }) {
   const [ask, setAsk] = useState(false);
   const mode = getMode(game.mode);
   const ctx = useMemo(() => replay(game), [game]);
-  const { ranking, winners, finals, stats } = game.result!;
+  const { ranking, winners, finals } = game.result!;
+  const { stats } = ctx;
   const solo = game.players.length === 1;
   const draw = winners.length > 1;
   const columns = ranking.map((i) => ({ i, rows: new Map(mode.statRows(stats[i]).map((r) => [r.label, r.value])) }));

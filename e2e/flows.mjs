@@ -179,6 +179,48 @@ const tests = {
     }
     return p;
   },
+  async 'Leistungsentwicklung: neues Spiel, Kennzahl, Auswahl, Vollbild'() {
+    const p = await open(browser);
+    const finish = async (...totals) => {
+      await begin(p, 'x01/301');
+      for (const t of totals) await visit(p, t);
+      await p.locator('.ask-keys').getByRole('button', { name: '3' }).click();
+      const attempts = p.locator('.ask-keys').getByRole('button', { name: '1' });
+      await p.getByRole('button', { name: 'Revanche' }).or(attempts).first().waitFor();
+      if (await attempts.count()) await attempts.click();
+      await p.getByRole('button', { name: 'Revanche' }).waitFor();
+    };
+    await p.goto(`${URL_}#/setup/x01/301`);
+    await addPlayers(p, ['Anna']);
+    await finish(100, 100, 101); // 9 Darts, Average 100,3
+    const profile = async () => {
+      await p.goto(`${URL_}#/players`);
+      await p.getByText('Anna').first().click();
+      await p.locator('.chart .dot.on').waitFor();
+    };
+    const value = () => p.locator('.dev .readout-value').first().innerText();
+    await profile();
+    await is(value, '100,3');
+    assert.equal(await p.locator('.dev').getByText('Erstes Spiel').count(), 1);
+    await finish(60, 60, 60, 60, 61); // 15 Darts, Average 60,2
+    await profile();
+    await is(value, '60,2');
+    assert.match(await p.locator('.dev .readout-delta').innerText(), /−40,1\s*schlechter/);
+    await p.locator('.chart').focus();
+    await p.keyboard.press('ArrowLeft');
+    await is(value, '100,3');
+    // Mehr Darts sind schlechter, obwohl der Wert steigt
+    await p.getByLabel('Kennzahl').selectOption('legDarts');
+    await p.locator('.chart').focus();
+    await p.keyboard.press('End');
+    await is(value, '15,0');
+    assert.match(await p.locator('.dev .readout-delta').innerText(), /\+6\s*schlechter/);
+    await p.getByRole('button', { name: 'Leistungsentwicklung im Vollbild' }).click();
+    await is(() => p.locator('dialog.full tbody tr').count(), 2);
+    await p.keyboard.press('Escape');
+    await is(() => p.locator('dialog').count(), 0);
+    return p;
+  },
   async 'Offline: Start und Spiel ohne Netz'() {
     const p = await open(browser);
     await p.evaluate(() => navigator.serviceWorker.ready);

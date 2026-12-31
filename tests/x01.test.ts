@@ -129,11 +129,11 @@ describe('X01', () => {
     expect(s).toMatchObject({ c180: 2, c140: 1, max_visit: 180, max_co: 141, coHit: 1, coAtt: 1, min_leg501: 9 });
   });
   it('Checkout-Quote zählt Darts auf Doppel', () => {
-    let g = play(start('x01', { start: 301 }, 1), 180, 81);
+    let g = addVisit(play(start('x01', { start: 301 }, 1), 180), { total: 81, dbl: 0 });
     g = play(g, '0 0 0'); // 3 Versuche
     g = play(g, '0 D20'); // 2 Versuche
     expect(g.result!.stats[0]).toMatchObject({ coAtt: 5, coHit: 1, darts: 11 });
-    let t = play(start('x01', { start: 301 }, 1), 180, 81);
+    let t = addVisit(play(start('x01', { start: 301 }, 1), 180), { total: 81, dbl: 0 });
     t = addVisit(t, { total: 0, dbl: 3 });
     t = addVisit(t, { total: 40, n: 2, dbl: 2 });
     expect(t.result!.stats[0]).toMatchObject({ coAtt: 5, coHit: 1, darts: 11 });

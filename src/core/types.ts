@@ -165,6 +165,8 @@ export interface Mode<P = any, V = any> {
   view(ctx: Ctx<P, V>, i: number): PlayerView;
   target?(ctx: Ctx<P, V>): { label: string; hint?: string } | null;
   input(ctx: Ctx<P, V>): InputSpec;
+  /** Untergruppe, innerhalb der Spiele vergleichbar sind (z. B. Startwert) */
+  variant?(cfg: Config): string;
   /** Kurzbeschreibung der Einstellungen */
   summary(cfg: Config): string;
   /** Auswertung; funktioniert für ein einzelnes Spiel wie für summierte Statistiken */

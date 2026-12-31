@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { ChevronRight, Pencil, Trash2, UserPlus } from 'lucide-preact';
+import { gameStats, isWin } from '../core/development';
 import { mergeStats } from '../core/engine';
 import { MODES } from '../core/modes';
 import type { Game } from '../core/types';
@@ -7,10 +8,11 @@ import { deletePlayer, nameTaken, savePlayer, useStore } from '../data/store';
 import { go } from '../router';
 import { Confirm, NameForm, PageHead, Sheet, StatList } from '../ui/components';
 import { plural } from '../ui/format';
+import { Development } from './Development';
 import { GameList } from './History';
 
 const gamesOf = (games: Game[], id: string) => games.filter((g) => g.status === 'finished' && g.players.some((p) => p.id === id));
-const won = (g: Game, id: string) => g.players.length > 1 && g.result!.winners.length === 1 && g.players[g.result!.winners[0]].id === id;
+const won = (g: Game, id: string) => g.players.length > 1 && isWin(g, g.players.findIndex((p) => p.id === id));
 
 export function Players() {
   const { players, games } = useStore();
@@ -57,14 +59,14 @@ export function PlayerDetail({ id }: { id: string }) {
   const played = MODES.filter((m) => own.some((g) => g.mode === m.id));
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'edit' | 'delete' | null>(null);
+  const mode = played.find((m) => m.id === picked) ?? played[0];
+  const inMode = useMemo(() => own.filter((g) => g.mode === mode?.id), [own, mode]);
   if (!player)
     return <main class="page narrow empty"><p>Diesen Spieler gibt es nicht mehr.</p><button class="btn" onClick={() => go('players', true)}>Zu den Spielern</button></main>;
 
-  const mode = played.find((m) => m.id === picked) ?? played[0];
-  const inMode = mode ? own.filter((g) => g.mode === mode.id) : [];
   const versus = inMode.filter((g) => g.players.length > 1);
   const wins = versus.filter((g) => won(g, id)).length;
-  const rows = mode ? mode.statRows(mergeStats(inMode.map((g) => g.result!.stats[g.players.findIndex((p) => p.id === id)]))) : [];
+  const rows = mode ? mode.statRows(mergeStats(inMode.map((g) => gameStats(g, g.players.findIndex((p) => p.id === id))))) : [];
 
   return (
     <main class="page narrow">
@@ -82,11 +84,12 @@ export function PlayerDetail({ id }: { id: string }) {
           <dl class="key-stats num">
             {rows.slice(0, 3).map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value.replace(' Treffer', '')}</dd></div>)}
           </dl>
-          <StatList rows={[
+          <Development key={id} games={inMode} playerId={id} mode={mode} modes={played} onMode={setPicked} />
+          <div class="section"><StatList rows={[
             { label: 'Spiele', value: String(inMode.length) },
             ...(versus.length ? [{ label: 'Siege gegen andere', value: `${wins} / ${versus.length}` }] : []),
             ...rows.slice(3),
-          ]} />
+          ]} /></div>
           <section class="section"><h2>Letzte Spiele</h2><GameList games={inMode.slice(0, 10)} /></section>
         </>
       ) : (

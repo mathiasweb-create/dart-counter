@@ -43,3 +43,4 @@ Ein Spiel wird als Liste seiner Aufnahmen gespeichert, der Spielstand daraus neu
 - **Checkout-Quote:** Treffer geteilt durch Darts auf ein Abschlussfeld. Bei Rest 50 zählt nur ein erkennbarer Bull-Versuch.
 
 Schrift: Archivo (SIL Open Font License, siehe `src/fonts/OFL.txt`). Icons: Lucide (ISC).
+- **Leistungsentwicklung:** Ein Punkt je beendetem Spiel, sortiert nach Spielbeginn. 60+/100+/140+/180 als Anteil aller Aufnahmen (höhere zählen mit), Siegquote fortlaufend, Darts pro Leg nur innerhalb einer Variante. Spiele ohne erfasste Werte werden ausgelassen, nicht geschätzt.
