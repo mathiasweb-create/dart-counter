@@ -1,7 +1,7 @@
 /* Service Worker: legt alle Dateien der Version beim Installieren ab und liefert sie danach ohne Netz.
    __FILES__ und __REV__ setzt der Build ein (vite.config.ts). */
-const CACHE = 'dart-counter-aa535c513d4f';
-const FILES = ["./","./assets/index-BkLElEMU.js","./assets/archivo-latin-BiZWqQLQ.woff2","./assets/archivo-latin-ext-DuKOGBle.woff2","./assets/index-hBsQm8wA.css","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/icon.svg","./manifest.webmanifest"];
+const CACHE = 'dart-counter-3c1a269aebe8';
+const FILES = ["./","./assets/index-CEJt_Y96.js","./assets/archivo-latin-BiZWqQLQ.woff2","./assets/archivo-latin-ext-DuKOGBle.woff2","./assets/index-DZ-9NnFo.css","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/icon.svg","./manifest.webmanifest"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
