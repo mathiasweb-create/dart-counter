@@ -392,6 +392,9 @@ th, td { padding: 10px var(--s3); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
 thead th { font-weight: 650; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 .dev-panel thead th { max-width: none; }
+.dev-panel :is(th, td) { padding-inline: var(--s2); position: static; }
+.dev-panel :is(th, td):first-child { padding-left: var(--s3); }
+.dev-panel :is(th, td):last-child { padding-right: var(--s3); }
 tbody th { font-weight: 500; color: var(--muted); }
 tbody td { font-weight: 600; }
 tr + tr > *, thead + tbody > tr:first-child > * { border-top: 1px solid var(--line); }
