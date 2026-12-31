@@ -1,6 +1,8 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-export const { chromium } = require(process.env.PLAYWRIGHT ?? 'playwright');
+const pw = require(process.env.PLAYWRIGHT ?? 'playwright');
+const proxy = process.env.APP_URL && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined;
+export const chromium = { launch: () => pw.chromium.launch({ proxy }) };
 export const URL_ = process.env.APP_URL ?? 'http://localhost:4173/';
 export const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 

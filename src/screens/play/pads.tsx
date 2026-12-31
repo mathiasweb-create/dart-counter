@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, Delete } from 'lucide-preact';
 import { maxAttempts, minCheckoutDarts } from '../../core/checkout';
 import { label } from '../../core/darts';
@@ -13,7 +13,8 @@ const blocked = (e: KeyboardEvent) =>
 function useKeys(handler: (key: string) => boolean | void) {
   const ref = useRef(handler);
   ref.current = handler;
-  useEffect(() => {
+  // Layout-Effekt: Beim Wechsel der Aufnahme darf kein schneller Tastendruck verloren gehen
+  useLayoutEffect(() => {
     const l = (e: KeyboardEvent) => {
       if (blocked(e) || e.repeat) return;
       if (e.key === 'Enter' && document.activeElement?.matches('button:focus-visible, a:focus-visible')) return;
