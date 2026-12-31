@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
 import { ArrowLeft, ListOrdered, SkipForward, Undo2, X } from 'lucide-preact';
 import { addDart, addVisit, canUndo, endVisit, replaceVisit, replay, undo } from '../../core/engine';
 import { FULL_BOARD } from '../../core/modes/x01';
@@ -69,7 +69,8 @@ function Table({ game: stored, edit }: { game: Game; edit?: number }) {
   const undoable = editing ? game.current.length > 0 : canUndo(game);
   const onUndo = () => (typed ? setTyped('') : undoable && commit(undo(game)));
 
-  useEffect(() => {
+  // Layout-Effekt, damit Strg+Z nie mit einem veralteten Spielstand arbeitet
+  useLayoutEffect(() => {
     const l = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
         e.preventDefault();

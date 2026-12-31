@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { toast } from './data/store';
 
 interface PromptEvent extends Event { prompt(): Promise<void> }
@@ -20,7 +20,7 @@ export const promptInstall = () => { deferred?.prompt(); deferred = null; emit()
 
 export function useInstall() {
   const [, tick] = useState(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const l = () => tick((n) => n + 1);
     listeners.add(l);
     return () => void listeners.delete(l);

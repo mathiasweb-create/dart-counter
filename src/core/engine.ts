@@ -161,6 +161,9 @@ const outcome = (ctx: Ctx): GameResult => {
   };
 };
 
+/** Zeitstempel, der bei jeder Änderung wächst; daran wird beim Laden der neuere Stand erkannt. */
+const stamp = (game: Game) => Math.max(Date.now(), game.updatedAt + 1);
+
 /** Hält Status und Ergebnis konsistent zu den Aufnahmen. */
 function settle(game: Game): Game {
   const ctx = replay(game);
@@ -169,7 +172,7 @@ function settle(game: Game): Game {
     visits: game.visits.slice(0, ctx.valid),
     current: ctx.winners ? [] : game.current,
     status: ctx.winners ? 'finished' : 'active',
-    updatedAt: Date.now(),
+    updatedAt: stamp(game),
   };
   if (ctx.winners) next.result = outcome(ctx);
   else delete next.result;
@@ -186,7 +189,7 @@ export function addDart(game: Game, dart: Dart): Game {
   if (game.status === 'finished') return game;
   const current = [...game.current, dart];
   const ctx = replay({ ...game, current });
-  return ctx.done ? addVisit(game, { darts: current }) : { ...game, current, updatedAt: Date.now() };
+  return ctx.done ? addVisit(game, { darts: current }) : { ...game, current, updatedAt: stamp(game) };
 }
 
 /** Beendet die laufende Aufnahme; fehlende Darts zählen als Fehlwürfe. */
@@ -196,7 +199,7 @@ export const canUndo = (game: Game) => game.current.length > 0 || game.visits.le
 
 /** Nimmt den letzten Dart bzw. die letzte Gesamteingabe zurück. */
 export function undo(game: Game): Game {
-  if (game.current.length) return { ...game, current: game.current.slice(0, -1), updatedAt: Date.now() };
+  if (game.current.length) return { ...game, current: game.current.slice(0, -1), updatedAt: stamp(game) };
   const last = game.visits.at(-1);
   if (!last) return game;
   const before = { ...game, visits: game.visits.slice(0, -1), current: [] };
